@@ -34,7 +34,12 @@ export async function fetchWorkdayJobs(
   wdN: string = "wd5",
   site: string
 ): Promise<Job[]> {
-  const searchQueries = ["software engineer", "machine learning"];
+  const searchQueries = [
+    "software engineer",
+    "machine learning",
+    "software engineering intern",
+    "research intern",
+  ];
   const allJobs: Job[] = [];
 
   const fetchForQuery = async (query: string): Promise<Job[]> => {

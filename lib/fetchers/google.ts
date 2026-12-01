@@ -26,15 +26,15 @@ interface GoogleSearchResponse {
 
 /**
  * Fetches Google software engineering jobs via public search endpoints.
- * Falls back to curated official career search portal deep-links if the endpoint is unreachable.
+ * Returns an empty list if the public endpoint is unreachable.
  */
-export async function fetchGoogleJobs(): Promise<Job[]> {
+export async function fetchGoogleJobs(query = "software engineer"): Promise<Job[]> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
 
   try {
     const url =
-      "https://careers.google.com/api/v3/search/?q=software%20engineer&page_size=20";
+      `https://careers.google.com/api/v3/search/?q=${encodeURIComponent(query)}&page_size=50`;
 
     const res = await fetch(url, {
       signal: controller.signal,
@@ -75,29 +75,5 @@ export async function fetchGoogleJobs(): Promise<Job[]> {
     clearTimeout(timeoutId);
   }
 
-  // Fallback: Return curated official portal cards pre-filtered for SWE and AI/ML
-  return [
-    {
-      id: "goog-portal-swe",
-      company: "Google",
-      title: "Explore All Software Engineering Roles (Official Careers)",
-      location: "Mountain View, CA & Global / Hybrid",
-      remote: true,
-      url: "https://www.google.com/about/careers/applications/jobs/results?q=software%20engineer",
-      postedAt: new Date().toISOString(),
-      category: "SWE",
-      level: "Mid",
-    },
-    {
-      id: "goog-portal-aiml",
-      company: "Google",
-      title: "Explore Machine Learning & AI Research Roles (Google DeepMind)",
-      location: "Mountain View, CA / London, UK / Hybrid",
-      remote: true,
-      url: "https://www.google.com/about/careers/applications/jobs/results?q=machine%20learning",
-      postedAt: new Date().toISOString(),
-      category: "AI/ML",
-      level: "Senior",
-    },
-  ];
+  return [];
 }

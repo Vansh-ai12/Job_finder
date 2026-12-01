@@ -31,15 +31,15 @@ interface MicrosoftSearchResponse {
 
 /**
  * Fetches software engineering openings from Microsoft careers search endpoint.
- * Falls back to verified official search portal deep-links if unreachable.
+ * Returns an empty list if the public endpoint is unreachable.
  */
-export async function fetchMicrosoftJobs(): Promise<Job[]> {
+export async function fetchMicrosoftJobs(query = "software engineer"): Promise<Job[]> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
 
   try {
     const url =
-      "https://jobs.careers.microsoft.com/api/v1/jobs/search?q=software%20engineer&p=1&l=en_us";
+      `https://jobs.careers.microsoft.com/api/v1/jobs/search?q=${encodeURIComponent(query)}&p=1&l=en_us`;
 
     const res = await fetch(url, {
       signal: controller.signal,
@@ -83,29 +83,5 @@ export async function fetchMicrosoftJobs(): Promise<Job[]> {
     clearTimeout(timeoutId);
   }
 
-  // Fallback: Curated official Microsoft Careers search portal links
-  return [
-    {
-      id: "msft-portal-swe",
-      company: "Microsoft",
-      title: "Explore Software Engineering & Cloud Careers (Official Microsoft)",
-      location: "Redmond, WA & Worldwide / Remote Available",
-      remote: true,
-      url: "https://jobs.careers.microsoft.com/global/en/search?q=software%20engineer",
-      postedAt: new Date().toISOString(),
-      category: "SWE",
-      level: "Mid",
-    },
-    {
-      id: "msft-portal-ai",
-      company: "Microsoft",
-      title: "Explore AI & Copilot Applied Research Roles (Microsoft AI)",
-      location: "Redmond, WA & Worldwide / Remote Available",
-      remote: true,
-      url: "https://jobs.careers.microsoft.com/global/en/search?q=artificial%20intelligence",
-      postedAt: new Date().toISOString(),
-      category: "AI/ML",
-      level: "Senior",
-    },
-  ];
+  return [];
 }

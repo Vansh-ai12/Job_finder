@@ -8,6 +8,7 @@ export function Navbar() {
   const pathname = usePathname();
 
   const isJobs = pathname === "/";
+  const isInternships = pathname.startsWith("/internships");
   const isNews = pathname.startsWith("/news");
 
   return (
@@ -66,6 +67,17 @@ export function Navbar() {
               </svg>
               Jobs
             </span>
+          </Link>
+
+          <Link
+            href="/internships"
+            className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              isInternships
+                ? "bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+            }`}
+          >
+            Internships
           </Link>
 
           <Link

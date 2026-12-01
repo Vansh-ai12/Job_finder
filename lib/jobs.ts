@@ -52,14 +52,17 @@ export async function getAllJobs(): Promise<Job[]> {
 
       case "amazon":
         fetchTasks.push(fetchAmazonJobs());
+        fetchTasks.push(fetchAmazonJobs("software engineer intern"));
         break;
 
       case "google":
         fetchTasks.push(fetchGoogleJobs());
+        fetchTasks.push(fetchGoogleJobs("software engineering intern"));
         break;
 
       case "microsoft":
         fetchTasks.push(fetchMicrosoftJobs());
+        fetchTasks.push(fetchMicrosoftJobs("software engineering intern"));
         break;
 
       default:

@@ -27,10 +27,14 @@ TechPulse is a production-ready, minimal job-opportunity and tech news aggregato
    - "Remote Only" toggle.
    - State synced seamlessly to URL search params (e.g. `/?category=AI%2FML&remote=true`) so filtered views are easily shareable.
    - "Load more" pagination (24 cards at a time).
-4. **Curated Tech News**:
+4. **Dedicated Internship Feed & Alerts**:
+   - `/internships` lists roles classified as internships/co-ops separately from the main jobs feed.
+   - Company public ATS boards plus internship-specific search queries for Amazon, Google, Microsoft, and Workday.
+   - Optional browser notifications poll for newly listed internships while the page is open. Persistent alerts while the browser is closed require a push service and subscription storage, which this project does not configure.
+5. **Curated Tech News**:
    - Hacker News front page & AI-specific searches (`hn.algolia.com`).
    - Dev.to top engineering articles (`dev.to/api`).
-5. **Modern Design & UX**:
+6. **Modern Design & UX**:
    - Dark-first aesthetic with a clean light mode toggle (stored in `localStorage`, respects `prefers-color-scheme`, zero FOUC).
    - Brand-tailored gradient avatars for each company (NVIDIA green, Google multi/blue, Microsoft blue, OpenAI emerald, Anthropic gold, etc.).
    - Full keyboard accessibility and WCAG AA contrast.
@@ -147,10 +151,10 @@ Any endpoint failure is safely isolated by `Promise.allSettled` and an 8-second 
 
 ## Unofficial Adapters Notice
 
-The adapters for **Google**, **Microsoft**, **Amazon**, and **Workday** use public search endpoints or official deep-link search portals. Because these companies do not offer guaranteed static public APIs, their endpoints are:
+The adapters for **Google**, **Microsoft**, **Amazon**, and **Workday** use public search endpoints. Because these companies do not offer guaranteed static public APIs, their endpoints are:
 1. Wrapped in isolated `try / catch` blocks.
 2. Protected with an 8-second `AbortController` timeout.
-3. Configured to fall back gracefully to verified official career portal deep-links pre-filtered for Software Engineering and AI roles. No fake jobs are ever invented.
+3. Configured to fail gracefully with no invented job listings if a source is unavailable.
 
 ---
 

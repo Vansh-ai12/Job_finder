@@ -25,16 +25,15 @@ interface AmazonSearchResponse {
 }
 
 /**
- * Fetches software engineering jobs from Amazon Jobs public search endpoint.
- * Endpoint: https://www.amazon.jobs/en/search.json?base_query=software+engineer&result_limit=50
+ * Fetches software engineering jobs or internships from Amazon Jobs public search endpoint.
  */
-export async function fetchAmazonJobs(): Promise<Job[]> {
+export async function fetchAmazonJobs(query = "software engineer"): Promise<Job[]> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
 
   try {
     const url =
-      "https://www.amazon.jobs/en/search.json?base_query=software+engineer&result_limit=50";
+      `https://www.amazon.jobs/en/search.json?base_query=${encodeURIComponent(query)}&result_limit=50`;
 
     const res = await fetch(url, {
       signal: controller.signal,
