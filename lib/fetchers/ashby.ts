@@ -6,6 +6,7 @@ import {
   detectRemote,
   isEngineeringRole,
 } from "../normalize";
+import { getMonthlyStipendINR, getWorkArrangement, isIndiaOpportunity } from "../internships";
 
 interface AshbyJob {
   id: string;
@@ -15,6 +16,10 @@ interface AshbyJob {
   isRemote?: boolean;
   publishedAt?: string;
   department?: string;
+  descriptionPlain?: string;
+  descriptionHtml?: string;
+  workplaceType?: string;
+  compensation?: { compensationTierSummary?: string };
 }
 
 interface AshbyResponse {
@@ -35,7 +40,7 @@ export async function fetchAshbyJobs(
   try {
     const url = `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(
       slug
-    )}`;
+    )}?includeCompensation=true`;
 
     const res = await fetch(url, {
       signal: controller.signal,
@@ -64,6 +69,7 @@ export async function fetchAshbyJobs(
 
       const location = cleanLocation(item.location);
       const isRemote = detectRemote(item.title, location, item.isRemote);
+      const details = `${item.title} ${location} ${item.workplaceType || ""} ${item.compensation?.compensationTierSummary || ""} ${item.descriptionPlain || item.descriptionHtml || ""}`;
 
       jobs.push({
         id: `ashby-${slug}-${item.id}`,
@@ -75,6 +81,9 @@ export async function fetchAshbyJobs(
         postedAt: item.publishedAt,
         category: classifyCategory(item.title),
         level: classifyLevel(item.title),
+        stipendMonthlyINR: getMonthlyStipendINR(details),
+        workArrangement: getWorkArrangement(details, isRemote),
+        indiaEligible: isIndiaOpportunity(location, details),
       });
     }
 

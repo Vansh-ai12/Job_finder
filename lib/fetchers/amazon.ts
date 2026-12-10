@@ -10,6 +10,7 @@ import {
   detectRemote,
   isEngineeringRole,
 } from "../normalize";
+import { getWorkArrangement, isIndiaOpportunity } from "../internships";
 
 interface AmazonJobItem {
   id_icims?: string;
@@ -76,6 +77,8 @@ export async function fetchAmazonJobs(query = "software engineer"): Promise<Job[
         postedAt: item.posted_date,
         category: classifyCategory(item.title),
         level: classifyLevel(item.title),
+        workArrangement: getWorkArrangement(`${item.title} ${location}`, isRemote),
+        indiaEligible: isIndiaOpportunity(location, item.title),
       });
     }
 

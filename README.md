@@ -28,9 +28,10 @@ TechPulse is a production-ready, minimal job-opportunity and tech news aggregato
    - State synced seamlessly to URL search params (e.g. `/?category=AI%2FML&remote=true`) so filtered views are easily shareable.
    - "Load more" pagination (24 cards at a time).
 4. **Dedicated Internship Feed & Alerts**:
-   - `/internships` lists roles classified as internships/co-ops separately from the main jobs feed.
-   - Company public ATS boards plus internship-specific search queries for Amazon, Google, Microsoft, and Workday.
-   - Optional browser notifications poll for newly listed internships while the page is open. Persistent alerts while the browser is closed require a push service and subscription storage, which this project does not configure.
+   - `/internships` lists India-eligible internships separately from the main jobs feed when the company posting explicitly discloses a monthly stipend of at least ₹20,000.
+   - Hybrid work mode is labelled when disclosed and can be selected as a filter.
+   - Greenhouse, Lever and Ashby postings preserve available descriptions and compensation/work-mode details for stipend and hybrid classification.
+   - Optional browser notifications poll for newly listed qualifying internships while the page is open. Persistent alerts while the browser is closed require a push service and subscription storage, which this project does not configure.
 5. **Curated Tech News**:
    - Hacker News front page & AI-specific searches (`hn.algolia.com`).
    - Dev.to top engineering articles (`dev.to/api`).

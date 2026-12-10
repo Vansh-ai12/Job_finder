@@ -10,6 +10,7 @@ import {
   detectRemote,
   isEngineeringRole,
 } from "../normalize";
+import { getWorkArrangement, isIndiaOpportunity } from "../internships";
 
 interface WorkdayJobItem {
   title: string;
@@ -98,6 +99,8 @@ export async function fetchWorkdayJobs(
           postedAt: item.postedOn,
           category: classifyCategory(item.title),
           level: classifyLevel(item.title),
+          workArrangement: getWorkArrangement(`${item.title} ${location}`, isRemote),
+          indiaEligible: isIndiaOpportunity(location, item.title),
         });
       }
 

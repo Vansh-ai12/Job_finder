@@ -6,6 +6,7 @@ import {
   detectRemote,
   isEngineeringRole,
 } from "../normalize";
+import { getMonthlyStipendINR, getWorkArrangement, isIndiaOpportunity } from "../internships";
 
 interface GreenhouseJob {
   id: number;
@@ -15,6 +16,7 @@ interface GreenhouseJob {
     name?: string;
   };
   updated_at?: string;
+  content?: string;
 }
 
 interface GreenhouseResponse {
@@ -23,7 +25,7 @@ interface GreenhouseResponse {
 
 /**
  * Fetches jobs from Greenhouse public boards API.
- * Endpoint: https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=false
+ * Endpoint: https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true
  */
 export async function fetchGreenhouseJobs(
   companyName: string,
@@ -35,7 +37,7 @@ export async function fetchGreenhouseJobs(
   try {
     const url = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(
       slug
-    )}/jobs?content=false`;
+    )}/jobs?content=true`;
 
     const res = await fetch(url, {
       signal: controller.signal,
@@ -64,6 +66,7 @@ export async function fetchGreenhouseJobs(
 
       const location = cleanLocation(item.location?.name);
       const isRemote = detectRemote(item.title, location);
+      const details = `${item.title} ${location} ${item.content || ""}`;
 
       jobs.push({
         id: `gh-${slug}-${item.id}`,
@@ -75,6 +78,9 @@ export async function fetchGreenhouseJobs(
         postedAt: item.updated_at,
         category: classifyCategory(item.title),
         level: classifyLevel(item.title),
+        stipendMonthlyINR: getMonthlyStipendINR(details),
+        workArrangement: getWorkArrangement(details, isRemote),
+        indiaEligible: isIndiaOpportunity(location, details),
       });
     }
 

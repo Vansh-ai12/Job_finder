@@ -6,6 +6,7 @@ import {
   detectRemote,
   isEngineeringRole,
 } from "../normalize";
+import { getMonthlyStipendINR, getWorkArrangement, isIndiaOpportunity } from "../internships";
 
 interface LeverPosting {
   id: string;
@@ -13,6 +14,8 @@ interface LeverPosting {
   hostedUrl: string;
   createdAt?: number;
   workplaceType?: string;
+  descriptionPlain?: string;
+  description?: string;
   categories?: {
     location?: string;
     team?: string;
@@ -66,6 +69,7 @@ export async function fetchLeverJobs(
         item.workplaceType?.toLowerCase() === "remote" ||
         item.categories?.location?.toLowerCase().includes("remote");
       const isRemote = detectRemote(item.text, location, isExplicitRemote);
+      const details = `${item.text} ${location} ${item.workplaceType || ""} ${item.descriptionPlain || item.description || ""}`;
 
       let postedAt: string | undefined;
       if (item.createdAt && typeof item.createdAt === "number") {
@@ -82,6 +86,9 @@ export async function fetchLeverJobs(
         postedAt,
         category: classifyCategory(item.text),
         level: classifyLevel(item.text),
+        stipendMonthlyINR: getMonthlyStipendINR(details),
+        workArrangement: getWorkArrangement(details, isRemote),
+        indiaEligible: isIndiaOpportunity(location, details),
       });
     }
 

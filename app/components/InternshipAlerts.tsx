@@ -28,7 +28,12 @@ export function InternshipAlerts({ initialJobs }: { initialJobs: Job[] }) {
         if (!response.ok) return;
         const data: { jobs?: Job[] } = await response.json();
         const newInternships = (data.jobs || []).filter(
-          (job) => job.level === "Intern" && !knownIds.has(job.id)
+          (job) =>
+            job.level === "Intern" &&
+            job.indiaEligible === true &&
+            job.stipendMonthlyINR !== undefined &&
+            job.stipendMonthlyINR >= 20_000 &&
+            !knownIds.has(job.id)
         );
         newInternships.forEach((job) => {
           new Notification(`New internship: ${job.title}`, {

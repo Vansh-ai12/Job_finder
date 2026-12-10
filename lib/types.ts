@@ -11,6 +11,9 @@ export interface Job {
   postedAt?: string;
   category: JobCategory;
   level: JobLevel;
+  stipendMonthlyINR?: number;
+  workArrangement?: "remote" | "hybrid" | "onsite" | "unknown";
+  indiaEligible?: boolean;
 }
 
 export type CompanySource =

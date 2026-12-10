@@ -62,6 +62,16 @@ export function JobCard({ job }: JobCardProps) {
             </Badge>
           )}
 
+          {job.stipendMonthlyINR !== undefined && (
+            <Badge variant="source">
+              ₹{job.stipendMonthlyINR.toLocaleString("en-IN")}/month
+            </Badge>
+          )}
+
+          {job.workArrangement && job.workArrangement !== "unknown" && (
+            <Badge variant="default">{job.workArrangement}</Badge>
+          )}
+
           <Badge variant="location">
             {/* Location pin icon */}
             <svg
