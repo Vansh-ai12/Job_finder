@@ -24,15 +24,14 @@ export function InternshipAlerts({ initialJobs }: { initialJobs: Job[] }) {
     const knownIds = new Set(initialJobs.map((job) => job.id));
     const poll = async () => {
       try {
-        const response = await fetch("/api/jobs", { cache: "no-store" });
+        const response = await fetch("/api/internships", { cache: "no-store" });
         if (!response.ok) return;
         const data: { jobs?: Job[] } = await response.json();
         const newInternships = (data.jobs || []).filter(
           (job) =>
             job.level === "Intern" &&
-            job.indiaEligible === true &&
-            job.stipendMonthlyINR !== undefined &&
-            job.stipendMonthlyINR >= 20_000 &&
+            (job.indiaEligible !== true ||
+              (job.stipendMonthlyINR !== undefined && job.stipendMonthlyINR >= 20_000)) &&
             !knownIds.has(job.id)
         );
         newInternships.forEach((job) => {

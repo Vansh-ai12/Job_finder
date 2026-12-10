@@ -81,3 +81,44 @@ export async function getAllJobs(): Promise<Job[]> {
 
   return dedupeAndSortJobs(collectedJobs);
 }
+
+/** Fetch every internship category from the configured public company boards. */
+export async function getAllInternships(): Promise<Job[]> {
+  const fetchTasks: Promise<Job[]>[] = [];
+
+  for (const company of COMPANIES) {
+    switch (company.source) {
+      case "greenhouse":
+        if (company.slug) fetchTasks.push(fetchGreenhouseJobs(company.name, company.slug, true));
+        break;
+      case "lever":
+        if (company.slug) fetchTasks.push(fetchLeverJobs(company.name, company.slug, true));
+        break;
+      case "ashby":
+        if (company.slug) fetchTasks.push(fetchAshbyJobs(company.name, company.slug, true));
+        break;
+      case "workday":
+        if (company.tenant && company.site) {
+          fetchTasks.push(fetchWorkdayJobs(company.name, company.tenant, company.wdN || "wd5", company.site, true));
+        }
+        break;
+      case "amazon":
+        fetchTasks.push(fetchAmazonJobs("intern", true));
+        break;
+      case "google":
+        fetchTasks.push(fetchGoogleJobs("internship", true));
+        break;
+      case "microsoft":
+        fetchTasks.push(fetchMicrosoftJobs("intern", true));
+        break;
+    }
+  }
+
+  const results = await Promise.allSettled(fetchTasks);
+  const jobs = results.flatMap((result) =>
+    result.status === "fulfilled" && Array.isArray(result.value)
+      ? result.value.filter((job) => job.level === "Intern")
+      : []
+  );
+  return dedupeAndSortJobs(jobs);
+}

@@ -11,6 +11,7 @@ import {
   detectRemote,
   isEngineeringRole,
 } from "../normalize";
+import { getWorkArrangement, isIndiaOpportunity } from "../internships";
 
 interface GoogleJobItem {
   id?: string;
@@ -28,7 +29,7 @@ interface GoogleSearchResponse {
  * Fetches Google software engineering jobs via public search endpoints.
  * Returns an empty list if the public endpoint is unreachable.
  */
-export async function fetchGoogleJobs(query = "software engineer"): Promise<Job[]> {
+export async function fetchGoogleJobs(query = "software engineer", includeAllRoles = false): Promise<Job[]> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
 
@@ -50,21 +51,25 @@ export async function fetchGoogleJobs(query = "software engineer"): Promise<Job[
       if (data.jobs && Array.isArray(data.jobs) && data.jobs.length > 0) {
         const jobs: Job[] = [];
         for (const item of data.jobs) {
-          if (!item.title || !isEngineeringRole(item.title)) continue;
+          if (!item.title || (!includeAllRoles && !isEngineeringRole(item.title))) continue;
           const loc = cleanLocation(item.locations?.[0]?.display);
-          jobs.push({
+          const isRemote = detectRemote(item.title, loc);
+          const job: Job = {
             id: `goog-${item.id || Math.random().toString(36).substring(7)}`,
             company: "Google",
             title: item.title.trim(),
             location: loc,
-            remote: detectRemote(item.title, loc),
+            remote: isRemote,
             url:
               item.apply_url ||
               `https://www.google.com/about/careers/applications/jobs/results/${item.id}`,
             postedAt: item.publish_date,
             category: classifyCategory(item.title),
             level: classifyLevel(item.title),
-          });
+            workArrangement: getWorkArrangement(`${item.title} ${loc}`, isRemote),
+            indiaEligible: isIndiaOpportunity(loc, item.title),
+          };
+          if (!includeAllRoles || job.level === "Intern") jobs.push(job);
         }
         if (jobs.length > 0) return jobs;
       }

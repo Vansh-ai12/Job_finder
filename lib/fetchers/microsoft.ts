@@ -10,6 +10,7 @@ import {
   detectRemote,
   isEngineeringRole,
 } from "../normalize";
+import { getWorkArrangement, isIndiaOpportunity } from "../internships";
 
 interface MicrosoftJobItem {
   jobId?: string | number;
@@ -33,7 +34,7 @@ interface MicrosoftSearchResponse {
  * Fetches software engineering openings from Microsoft careers search endpoint.
  * Returns an empty list if the public endpoint is unreachable.
  */
-export async function fetchMicrosoftJobs(query = "software engineer"): Promise<Job[]> {
+export async function fetchMicrosoftJobs(query = "software engineer", includeAllRoles = false): Promise<Job[]> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
 
@@ -56,13 +57,13 @@ export async function fetchMicrosoftJobs(query = "software engineer"): Promise<J
       if (Array.isArray(list) && list.length > 0) {
         const jobs: Job[] = [];
         for (const item of list) {
-          if (!item.title || !isEngineeringRole(item.title)) continue;
+          if (!item.title || (!includeAllRoles && !isEngineeringRole(item.title))) continue;
           const loc = cleanLocation(item.properties?.primaryWorkLocation);
           const isRemote =
             item.properties?.workSiteFlexibility?.toLowerCase().includes("remote") ||
             detectRemote(item.title, loc);
 
-          jobs.push({
+          const job: Job = {
             id: `msft-${item.jobId || Math.random().toString(36).substring(7)}`,
             company: "Microsoft",
             title: item.title.trim(),
@@ -72,7 +73,13 @@ export async function fetchMicrosoftJobs(query = "software engineer"): Promise<J
             postedAt: item.properties?.postingDate,
             category: classifyCategory(item.title),
             level: classifyLevel(item.title),
-          });
+            workArrangement: getWorkArrangement(
+              `${item.title} ${loc} ${item.properties?.workSiteFlexibility || ""}`,
+              isRemote
+            ),
+            indiaEligible: isIndiaOpportunity(loc, item.title),
+          };
+          if (!includeAllRoles || job.level === "Intern") jobs.push(job);
         }
         if (jobs.length > 0) return jobs;
       }

@@ -28,7 +28,7 @@ interface AmazonSearchResponse {
 /**
  * Fetches software engineering jobs or internships from Amazon Jobs public search endpoint.
  */
-export async function fetchAmazonJobs(query = "software engineer"): Promise<Job[]> {
+export async function fetchAmazonJobs(query = "software engineer", includeAllRoles = false): Promise<Job[]> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
 
@@ -57,7 +57,7 @@ export async function fetchAmazonJobs(query = "software engineer"): Promise<Job[
     const jobs: Job[] = [];
 
     for (const item of data.jobs) {
-      if (!item.title || !isEngineeringRole(item.title)) {
+      if (!item.title || (!includeAllRoles && !isEngineeringRole(item.title))) {
         continue;
       }
 
@@ -67,7 +67,7 @@ export async function fetchAmazonJobs(query = "software engineer"): Promise<Job[
         ? `https://www.amazon.jobs${item.job_path}`
         : `https://www.amazon.jobs/en/jobs/${item.id_icims || ""}`;
 
-      jobs.push({
+      const job: Job = {
         id: `amzn-${item.id_icims || Math.random().toString(36).substring(7)}`,
         company: "Amazon",
         title: item.title.trim(),
@@ -79,7 +79,8 @@ export async function fetchAmazonJobs(query = "software engineer"): Promise<Job[
         level: classifyLevel(item.title),
         workArrangement: getWorkArrangement(`${item.title} ${location}`, isRemote),
         indiaEligible: isIndiaOpportunity(location, item.title),
-      });
+      };
+      if (!includeAllRoles || job.level === "Intern") jobs.push(job);
     }
 
     return jobs;

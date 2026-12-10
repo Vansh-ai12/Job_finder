@@ -29,7 +29,8 @@ interface LeverPosting {
  */
 export async function fetchLeverJobs(
   companyName: string,
-  slug: string
+  slug: string,
+  includeAllRoles = false
 ): Promise<Job[]> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
@@ -60,7 +61,7 @@ export async function fetchLeverJobs(
     const jobs: Job[] = [];
 
     for (const item of data) {
-      if (!item.text || !isEngineeringRole(item.text)) {
+      if (!item.text || (!includeAllRoles && !isEngineeringRole(item.text))) {
         continue;
       }
 

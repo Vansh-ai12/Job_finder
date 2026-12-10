@@ -32,7 +32,8 @@ interface AshbyResponse {
  */
 export async function fetchAshbyJobs(
   companyName: string,
-  slug: string
+  slug: string,
+  includeAllRoles = false
 ): Promise<Job[]> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
@@ -63,7 +64,7 @@ export async function fetchAshbyJobs(
     const jobs: Job[] = [];
 
     for (const item of data.jobs) {
-      if (!item.title || !isEngineeringRole(item.title)) {
+      if (!item.title || (!includeAllRoles && !isEngineeringRole(item.title))) {
         continue;
       }
 

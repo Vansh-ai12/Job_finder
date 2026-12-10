@@ -29,6 +29,7 @@ const CATEGORIES: { label: string; value: string }[] = [
   { label: "Data", value: "Data" },
   { label: "Infra", value: "Infra" },
   { label: "Security", value: "Security" },
+  { label: "Other / Non-technical", value: "Other" },
 ];
 
 const LEVELS: { label: string; value: string }[] = [

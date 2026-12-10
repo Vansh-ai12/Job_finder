@@ -33,9 +33,10 @@ export async function fetchWorkdayJobs(
   companyName: string,
   tenant: string,
   wdN: string = "wd5",
-  site: string
+  site: string,
+  internshipsOnly = false
 ): Promise<Job[]> {
-  const searchQueries = [
+  const searchQueries = internshipsOnly ? ["intern", "internship"] : [
     "software engineer",
     "machine learning",
     "software engineering intern",
@@ -79,7 +80,7 @@ export async function fetchWorkdayJobs(
       const jobs: Job[] = [];
 
       for (const item of data.jobPostings) {
-        if (!item.title || !isEngineeringRole(item.title)) {
+        if (!item.title || (!internshipsOnly && !isEngineeringRole(item.title))) {
           continue;
         }
 
@@ -89,7 +90,7 @@ export async function fetchWorkdayJobs(
         // Build canonical Workday job URL
         const jobUrl = `https://${tenant}.${wdN}.myworkdayjobs.com/en-US/${site}${item.externalPath}`;
 
-        jobs.push({
+        const job: Job = {
           id: `wd-${tenant}-${item.externalPath.replace(/[^a-zA-Z0-9]/g, "-")}`,
           company: companyName,
           title: item.title.trim(),
@@ -101,7 +102,8 @@ export async function fetchWorkdayJobs(
           level: classifyLevel(item.title),
           workArrangement: getWorkArrangement(`${item.title} ${location}`, isRemote),
           indiaEligible: isIndiaOpportunity(location, item.title),
-        });
+        };
+        if (!internshipsOnly || job.level === "Intern") jobs.push(job);
       }
 
       return jobs;

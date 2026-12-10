@@ -29,7 +29,8 @@ interface GreenhouseResponse {
  */
 export async function fetchGreenhouseJobs(
   companyName: string,
-  slug: string
+  slug: string,
+  includeAllRoles = false
 ): Promise<Job[]> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
@@ -60,7 +61,7 @@ export async function fetchGreenhouseJobs(
     const jobs: Job[] = [];
 
     for (const item of data.jobs) {
-      if (!item.title || !isEngineeringRole(item.title)) {
+      if (!item.title || (!includeAllRoles && !isEngineeringRole(item.title))) {
         continue;
       }
 
