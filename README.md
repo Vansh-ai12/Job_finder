@@ -11,10 +11,10 @@ TechPulse is a production-ready, minimal job-opportunity and tech news aggregato
 ## Features
 
 1. **Multi-Source Job Aggregator**:
-   - **Greenhouse Public ATS**: Stripe, Databricks, OpenAI, Scale AI, Cloudflare, Figma, Datadog, Coinbase, Discord, Reddit, Pinterest, Dropbox, Instacart, Snowflake.
-   - **Ashby Public ATS**: Anthropic, Notion, Mistral AI, Perplexity.
-   - **Lever Public ATS**: Cohere, Palantir.
-   - **Workday Public CXS**: NVIDIA, Adobe, Salesforce.
+   - **Greenhouse Public ATS**: Stripe, Databricks, OpenAI, Scale AI, Cloudflare, Figma, Datadog, Coinbase, Discord, Reddit, Pinterest, Dropbox, Instacart, Snowflake, Razorpay, Glance, GitLab, Airtable, Adyen.
+   - **Ashby Public ATS**: Anthropic, Notion, Mistral AI, Perplexity, Sarvam AI.
+   - **Lever Public ATS**: Cohere, Palantir, Meesho, CRED.
+   - **Workday Public CXS**: NVIDIA, Adobe, Salesforce, BrowserStack, Postman.
    - **Unofficial Big-Tech Portals**: Amazon, Google, Microsoft.
 2. **Normalized Job Data**:
    - Categorized into `SWE`, `AI/ML`, `Data`, `Infra`, `Security`, or `Other`.
@@ -96,6 +96,8 @@ TechPulse is a production-ready, minimal job-opportunity and tech news aggregato
 ## How to Add a Company
 
 All company configurations live in `lib/companies.ts`. Adding a company is a single entry in the `COMPANIES` array:
+
+The catalog combines established global companies, India-based employers, and startups. Listings are fetched from public company ATS boards and normalized into the same job and internship feeds. Search, location, company, category, level, remote, and hybrid filters apply to the resulting openings. Board availability and open roles change over time; a company appears in the selector when its source returns openings.
 
 ### 1. Adding a Greenhouse Company
 ```ts
