@@ -2,8 +2,8 @@
 
 TechPulse is a production-ready, minimal job-opportunity and tech news aggregator built using **Next.js 15 (App Router, TypeScript)** and **Tailwind CSS**.
 
-- **Zero Database** • **Zero Auth** • **Zero Paid APIs** • **Zero Environment Variables**
-- Deploys on **Vercel** with out-of-the-box zero configuration.
+- **Zero Database for job/news feeds** • **Zero Auth** • **Zero Paid APIs**
+- Job/news feeds deploy on **Vercel** with zero configuration; optional persistent push alerts need environment variables and a Redis database.
 - Next.js ISR (Incremental Static Regeneration) caches job data for 1 hour (`revalidate: 3600`) and tech news for 15 minutes (`revalidate: 900`).
 
 ---
@@ -31,7 +31,8 @@ TechPulse is a production-ready, minimal job-opportunity and tech news aggregato
    - `/internships` covers internship roles across every category and location from the configured company boards.
    - India-based roles are included when the posting discloses a monthly stipend of at least ₹20,000; hybrid work mode is labelled and can be selected as a filter.
    - Existing search, company, location, category and remote filters apply to the full internship feed, including an Other / Non-technical category.
-   - Optional browser notifications poll for new internships that meet the India stipend rule while the page is open. Persistent alerts while the browser is closed require a push service and subscription storage, which this project does not configure.
+   - Web Push alerts are delivered by a service worker and a scheduled server job, so subscribed browsers can show alerts while the site is closed.
+   - Push delivery uses VAPID keys, Upstash Redis subscription storage, and a daily Vercel Cron scan. Configure the required deployment environment variables below before enabling notifications.
 5. **Curated Tech News**:
    - Hacker News front page & AI-specific searches (`hn.algolia.com`).
    - Dev.to top engineering articles (`dev.to/api`).
@@ -170,6 +171,23 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Push Notifications
+
+Browser permission must be granted from the **Enable push alerts** button on `/internships`. For delivery while the browser is closed, deploy over HTTPS and configure these server environment variables:
+
+```text
+NEXT_PUBLIC_VAPID_PUBLIC_KEY
+VAPID_PRIVATE_KEY
+VAPID_SUBJECT
+UPSTASH_REDIS_REST_URL
+UPSTASH_REDIS_REST_TOKEN
+CRON_SECRET
+```
+
+Generate a VAPID key pair with `npx web-push generate-vapid-keys --json`. Create a durable Upstash Redis database and use its REST URL and token. Set `CRON_SECRET` to a long random value in the deployment settings. Add all values to the production deployment environment, then redeploy so `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is available to the client. Vercel Cron scans for new qualifying internships daily; Hobby schedules have daily frequency and can run within an hour of the configured time. The first scan seeds existing listings, then future new listings are sent to subscribed browsers.
+
+The subscription is saved separately for each browser profile. Users must allow browser and operating-system notifications; if Chrome is closed, its background notification support must remain enabled.
 
 ---
 

@@ -24,7 +24,7 @@ export default async function InternshipsPage() {
         lastUpdatedText="1h ISR"
         badgeText="Worldwide · All Categories"
       />
-      <InternshipAlerts initialJobs={jobs} />
+      <InternshipAlerts />
       {jobs.length ? (
         <IndiaInternshipList jobs={jobs} />
       ) : (
